@@ -418,6 +418,7 @@ footer.note{color:var(--ink-soft);font-size:.8rem;margin-top:2rem;max-width:66ch
 </style>
 </head>
 <body>
+<script src="pin.js?v=1" data-app="loteria" data-nombre="Lotería" data-sesion="loteria-sesion-v1" data-supa="https://ezbzllaowdcouwtretdg.supabase.co" data-anon="sb_publishable_JJZfWMU1LL8oXEgkmoZHvw_qv-SEYZh"></script>
 <div id="app"></div>
 <script id="app-data" type="application/json">{"movements": []}</script>
 <script>
@@ -1914,6 +1915,7 @@ function onClick(e){
     return;
   }
   if(e.target.closest('[data-resultados]')){ sbResultados(true); return; }
+  if(e.target.closest('[data-pin]')){ if(window.PinApp) PinApp.cambiar(); return; }
   if(e.target.closest('[data-salir]')){
     // las cuentas siguen en el servidor; el respaldo del aparato también se queda
     ses = null; sesGuardar();
@@ -2199,6 +2201,7 @@ function mostrarModo(){
       + 'Se guarda en tu servidor: lo que apuntes aquí lo verás en cualquier otro aparato.</span>'
       + '<button class="btn-sm ghost" data-recargar="1">Traer lo último</button>'
       + '<button class="btn-sm ghost" data-resultados="1">Consultar la Lotería</button>'
+      + (window.PinApp ? '<button class="btn-sm ghost" data-pin="1">PIN</button>' : '')
       + '<button class="btn-sm ghost" data-salir="1">Salir</button>';
     document.body.insertBefore(av, document.getElementById('app'));
     return;
