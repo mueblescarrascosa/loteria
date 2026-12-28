@@ -451,6 +451,29 @@ function sesGuardar(){
   try{ ses ? localStorage.setItem(CLAVE_SES, JSON.stringify(ses)) : localStorage.removeItem(CLAVE_SES); }
   catch(e){}
 }
+/* Vuelta de «Entrar con Google»: Supabase deja la sesión en la dirección (#access_token=…).
+   Solo vale para correos que ya tienen cuenta (las altas están cerradas). */
+let avisoGoogle = '';
+(function(){
+  try{
+    const p = new URLSearchParams(location.hash.slice(1));
+    if(p.get('access_token') && p.get('refresh_token')){
+      let correo = '';
+      try{ correo = JSON.parse(atob(p.get('access_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email || ''; }catch(e){}
+      ses = { access_token: p.get('access_token'), refresh_token: p.get('refresh_token'),
+              caduca: Date.now() + (Number(p.get('expires_in')) || 3600) * 1000, correo };
+      sesGuardar();
+      history.replaceState(null, '', location.pathname + location.search);
+    } else if(p.get('error') || p.get('error_description')){
+      avisoGoogle = /signup|not allowed/i.test(p.get('error_description') || '')
+        ? 'Esa cuenta de Google no tiene acceso. Elige la de la familia.' : 'No se ha podido entrar con Google. Inténtalo otra vez.';
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  }catch(e){}
+})();
+function entrarConGoogle(){
+  location.href = SB_AUTH + '/authorize?provider=google&prompt=select_account&redirect_to=' + encodeURIComponent(location.origin + location.pathname);
+}
 
 /* Los números completos tampoco van aquí, porque el repositorio es público: los
    da el servidor después de entrar y se quedan en el aparato para cuando no hay
@@ -1778,7 +1801,8 @@ function pedirEntrada(msg){
           <input type="password" id="ent-clave" name="clave" autocomplete="current-password" required>
         </div>
         <button class="btn" type="submit">Entrar</button>
-        <div class="status" id="ent-estado">${escapeHtml(msg || '')}</div>
+        <button class="btn" type="button" data-google style="background:transparent;color:inherit;border:1px solid currentColor">Entrar con Google</button>
+        <div class="status" id="ent-estado">${escapeHtml(msg || avisoGoogle || '')}</div>
       </form>
     </div>
   </div>`;
@@ -2078,6 +2102,7 @@ function onClick(e){
     }
     return;
   }
+  if(e.target.closest('[data-google]')){ entrarConGoogle(); return; }
   if(e.target.closest('[data-cancel-edit]')){ ui.editId=null; ui.editTipo=null; renderApp(); return; }
 
   const del = e.target.closest('[data-del]');
