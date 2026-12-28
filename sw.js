@@ -11,8 +11,8 @@
    Las llamadas a Supabase ni se tocan: son de otro dominio y tienen que ir
    siempre a la red, porque son las cuentas de verdad. */
 
-const CACHE = 'loteria-v4';
-const ESTATICOS = ['./', './index.html', './pin.js?v=1', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'loteria-v5';
+const ESTATICOS = ['./', './index.html', './pin.js?v=2', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
